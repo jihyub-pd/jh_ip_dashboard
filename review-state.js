@@ -11,7 +11,7 @@
  function setScope(next){if(next===scope){switchView('dashboard');return}if(next==='completed'){pendingFilters=snapshot();setFilters({})}else if(pendingFilters){setFilters(pendingFilters);pendingFilters=null}scope=next;render();switchView('dashboard')}
  mainNav.addEventListener('click',()=>setScope('pending'));completedNav.addEventListener('click',()=>setScope('completed'));
  const originalSwitch=switchView;switchView=function(view){originalSwitch(view);refreshNavigation()};
- function refreshNavigation(){const dashboard=document.querySelector('#dashboardView').classList.contains('active-view');mainNav.classList.toggle('active',dashboard&&scope==='pending');completedNav.classList.toggle('active',dashboard&&scope==='completed');const title=document.querySelector('#dashboardView .topbar h2');if(title)title.textContent=scope==='completed'?'검토 완료 작품':'원작 IP 후보';navCount.textContent=String(items.filter(i=>i.reviewCompleted).length)}
+ function refreshNavigation(){const dashboard=document.querySelector('#dashboardView').classList.contains('active-view');mainNav.classList.toggle('active',dashboard&&scope==='pending');completedNav.classList.toggle('active',dashboard&&scope==='completed');const title=document.querySelector('#dashboardView .topbar h2');if(title)title.textContent=scope==='completed'?'검토 완료 작품':'원작 IP 목록';navCount.textContent=String(items.filter(i=>i.reviewCompleted).length)}
  async function toggle(item){
   if(!window.DashboardAuth?.canWrite||busy.has(item.id))return;
   if(!supabaseClient){msg.textContent='서버에 연결되지 않아 검토 상태를 저장하지 못했습니다.';return}

@@ -1,11 +1,15 @@
-# jh_ip_dashboard
+# 원작 IP 분석·평가 저장소
 
-## 기획개발: ChatGPT 결과 보관
+원작의 분석과 평가 데이터를 보관하고 찾아보는 대시보드다. 작품 목록, 검색·필터·정렬, 평가 점수와 근거, 캐릭터 분석, 판권 정보, 원작 분석 보고서를 제공한다. 소유자는 관심 항목·검토 완료·메모를 관리하고 JSON 입력과 백업·복원으로 데이터를 관리한다.
 
-기획개발은 ChatGPT에서 진행하고, 연결된 Supabase 도구로 완성본을 등록한다. 대시보드의 소유자 전용 기획개발 탭에서 원작별 기획안·프리비주얼·PDF·수정 버전을 확인한다. 수정 의견은 요청 문구를 복사해 기존 ChatGPT 대화에 전달한다. 이 화면은 AI 실행 버튼이나 별도 API 키를 요구하지 않는다.
+분석 의뢰와 기획개발 탭, 상세 화면의 기획개발 연결 및 전용 클라이언트 로딩은 제거했다. 기존 DB 기록과 호환 필드는 유지하며, 기획개발 문서를 원작 분석 보고서로 표시하지 않는다.
 
-`CHATGPT_PUBLISHING.md`에 등록 규약과 준비 스크립트 사용법이 있다. 서버 전용 등록 함수가 중복 업로드를 방지하며, 파일과 검토 기록을 검증한 뒤 완료 처리한다. 브라우저에는 읽기 권한만 있고, 소유자 이외에는 기획안·첨부 파일을 볼 수 없다. 기존 버전은 보존한다.
+## 실행과 검증
 
-DB 설정: 기존 `install-development.sql`, `development-immediate.sql`에 이어 `development-chatgpt-import.sql` 적용. 이전 API runner와 scheduler 코드는 보존했지만 배포/예약 실행하지 않는다. 활성 화면에서 호출하지 않는다.
+빌드가 필요 없는 HTML/CSS/JavaScript 앱이다. 정적 HTTP 서버로 실행한다. 운영 호스트에서만 운영 IP 테이블을 사용하며 다른 호스트는 테스트 테이블을 사용한다.
 
-검증: `node --experimental-strip-types --test tests/*test.*`, `python3 -m unittest discover -s tests -p 'test_*.py'`. SQL 등록·권한·버전 테스트는 트랜잭션 롤백으로 수행한다. 실제 기획안 제작과 파일 생성 품질 검증은 각 결과물을 등록할 때 별도로 수행한다.
+데이터 페이징 검증: `node --test tests/cloud-pages.test.cjs`.
+
+## 과거 기능 자료
+
+`CHATGPT_PUBLISHING.md`, `DEVELOPMENT_ALGORITHM.md`, 개발용 SQL·준비 스크립트·Edge Function 코드는 과거 기능의 참고 자료다. 현재 화면에서는 사용하거나 실행하지 않으며, 이 문서들이 신규 의뢰·기획안 등록을 승인하지 않는다. 관련 기록이나 서버 설정은 화면 정리 과정에서 삭제하지 않는다.
