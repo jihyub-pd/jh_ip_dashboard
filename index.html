@@ -3,16 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>드라마 IP 분석 대시보드</title>
+    <title>드라마 IP 분석·평가 저장소</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./styles.css?v=20260927e" />
-    <link rel="stylesheet" href="./redesign.css?v=20261110c" />
+    <link rel="stylesheet" href="./styles.css?v=20261202a" />
+    <link rel="stylesheet" href="./redesign.css?v=20261202a" />
     <link rel="stylesheet" href="./auth.css?v=20261009a" />
     <link rel="stylesheet" href="./explore.css?v=20261009b" />
     <link rel="stylesheet" href="./review-state.css?v=20261009a" />
-    <link rel="stylesheet" href="./requests.css?v=20261013a" />
-  <link rel="stylesheet" href="./development.css?v=20261110b">
   </head>
   <body>
     <div class="app-shell">
@@ -21,14 +19,12 @@
           <span class="brand-mark">IP</span>
           <div>
             <h1>드라마 IP 보드</h1>
-            <p>원작 분석 저장소</p>
+            <p>원작 분석·평가 저장소</p>
           </div>
         </div>
 
         <nav class="side-nav" aria-label="보기">
           <button class="nav-btn active" data-view="dashboard">대시보드</button>
-          <button class="nav-btn" data-view="requests">분석 의뢰</button>
-          <button class="nav-btn" id="developmentNav" data-view="development">기획개발</button>
           <button class="nav-btn" data-view="favorites">관심 항목 <span id="favoriteNavCount" class="nav-count nav-count-star">0</span></button>
           <button class="nav-btn" data-view="research">확인 필요 목록 <span id="researchNavCount" class="nav-count">0</span></button>
           <button class="nav-btn" data-view="proposal">가중치 개편안 <span id="proposalNavCount" class="nav-count">0</span></button>
@@ -58,28 +54,13 @@
       </aside>
 
       <main class="main">
-<section id="developmentView" class="view">
- <header class="topbar"><div><p class="eyebrow">PRIVATE DEVELOPMENT STUDIO</p><h2>기획개발</h2><p id="devConnection"></p></div><button id="devRefresh" class="ghost-btn">새로고침</button></header>
- <div class="dev-layout">
- <section class="dev-panel"><p class="eyebrow">CHATGPT → IP DASHBOARD</p><h3>채팅에서 개발하고, 여기에서 확인하세요</h3>
- <p>ChatGPT에서 원작이나 아이디어로 기획개발을 의뢰하면, 완성한 기획안과 프리비주얼을 이곳에 등록합니다. 별도 OpenAI API 연결은 필요하지 않습니다.</p>
- <ol><li>ChatGPT에서 원작 자료와 개발 방향 전달</li><li>기획안 작성 · 독립 레드팀 검토 · 수정</li><li>완성본 등록 후 이곳에서 확인</li></ol>
- <p>연결된 ChatGPT 대화에서 등록 작업을 수행합니다. 대시보드가 채팅을 감시하거나 AI를 자동 실행하지는 않습니다.</p>
- <label for="devSource">원작별 기획안</label><select id="devSource"><option value="">전체 기획안</option></select>
- <p id="devMessage" role="status" aria-live="polite"></p></section>
- <section class="dev-panel"><h3>기획안 및 버전 기록</h3><div id="devHistory"></div><button id="devMore" class="ghost-btn" hidden>더 보기</button></section>
- </div><article id="devResult" class="dev-panel dev-result"></article>
-</section>
-
-
         <section id="dashboardView" class="view active-view">
 
           <header class="topbar dash-top">
             <div>
-              <p class="eyebrow">K-Drama Adaptation</p>
-              <h2>원작 IP 후보</h2>
+              <p class="eyebrow">IP Analysis Archive</p>
+              <h2>원작 IP 목록</h2>
             </div>
-          <button class="primary-btn" data-view="requests">+ 분석 의뢰</button>
           </header>
 
           <div class="kpi-row">
@@ -114,31 +95,8 @@
             <div id="ipList" class="ip-list ip-table"></div>
             <div id="emptyState" class="empty-state">
               <strong>아직 저장된 IP가 없습니다.</strong>
-              <span>Claude로 분석한 작품이 Supabase에 올라오면 이곳에 표시됩니다.</span>
+              <span>분석·평가한 원작 데이터를 등록하면 이곳에 표시됩니다.</span>
             </div>
-          </div>
-        </section>
-
-        <section id="requestsView" class="view">
-          <header class="topbar"><div><p class="eyebrow">Analysis Requests</p><h2>분석 의뢰</h2></div><button id="requestRefresh" class="ghost-btn" type="button">새로고침</button></header>
-          <p class="view-desc">원작 제목과 궁금한 점을 남겨 주세요. 매시간 접수된 의뢰를 확인하고, 분석이 완료되면 대시보드에 결과를 등록합니다. 대기량과 자료 확인에 따라 완료까지 시간이 걸릴 수 있습니다.</p>
-          <div class="request-layout">
-            <section class="request-form-panel"><h3>새 분석 의뢰</h3>
-              <form id="requestForm">
-                <label for="requestTitle">원작 제목 <span aria-hidden="true">*</span></label>
-                <input id="requestTitle" required maxlength="200" placeholder="정확한 제목을 입력해 주세요" />
-                <label for="requestSource">원작·공식 소개 링크</label>
-                <input id="requestSource" type="url" maxlength="2000" placeholder="https://" />
-                <label for="requestPurpose">분석 목적</label>
-                <select id="requestPurpose"><option>드라마화 가능성</option><option>흥행성·시장성 검토</option><option>캐릭터·각색 가능성</option><option>경쟁 작품 비교</option><option>기존 IP 재분석</option></select>
-                <label for="requestQuestions">구체적으로 궁금한 점</label>
-                <textarea id="requestQuestions" maxlength="5000" rows="6" placeholder="중점적으로 확인할 내용이나 원작을 식별할 정보를 적어 주세요."></textarea>
-                <p class="request-hint">소유자 로그인 후 접수할 수 있습니다. 의뢰 내용은 소유자에게만 표시되며, 완료된 분석은 기존 대시보드에 공개됩니다.</p>
-                <button id="requestSubmit" class="primary-btn" type="submit" disabled>분석 의뢰 접수</button>
-                <p id="requestMessage" role="status" aria-live="polite"></p>
-              </form>
-            </section>
-            <section class="request-history"><h3>내 분석 의뢰</h3><div id="requestList" aria-live="polite"><p>로그인 상태를 확인하고 있습니다.</p></div></section>
           </div>
         </section>
 
@@ -414,10 +372,8 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="./auth.js?v=20261009b"></script>
     <script src="./cloud-pages.js?v=20261011a"></script>
-    <script src="./app.js?v=20261118a"></script>
+    <script src="./app.js?v=20261202a"></script>
     <script src="./explore.js?v=20261009c"></script>
-    <script src="./review-state.js?v=20261009a"></script>
-    <script src="./requests.js?v=20261013a"></script>
-  <script src="./development.js?v=20261110b"></script>
+    <script src="./review-state.js?v=20261202a"></script>
   </body>
 </html>

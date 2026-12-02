@@ -1175,88 +1175,28 @@ function renderDetail() {
   els.detailPanel.innerHTML = "";
   els.detailPanel.append(node);
   bindStarButtons(els.detailPanel);
-  const documentViewer = buildIpDocumentViewer(item);
-  if (documentViewer) {
+  const analysisReport = buildIpAnalysisReport(item);
+  if (analysisReport) {
     const actions = els.detailPanel.querySelector(".detail-actions");
-    actions?.parentNode?.insertBefore(documentViewer, actions);
+    actions?.parentNode?.insertBefore(analysisReport, actions);
   }
-  const developButton = document.createElement("button");
-  developButton.className = "primary-btn";
-  developButton.textContent = documentViewer ? "기획안 바로 보기" : "기획개발 기록 보기";
-  developButton.addEventListener("click", () => {
-    if (documentViewer) {
-      documentViewer.hidden = false;
-      documentViewer.scrollIntoView({ behavior: "smooth", block: "start" });
-      documentViewer.querySelector("button")?.focus({ preventScroll: true });
-    } else {
-      window.DevelopmentStudio?.open(item);
-    }
-  });
-  els.detailPanel.querySelector(".detail-actions")?.prepend(developButton);
-  if (documentViewer) {
-    const historyButton = document.createElement("button");
-    historyButton.className = "secondary-btn";
-    historyButton.textContent = "기획개발 버전 기록";
-    historyButton.addEventListener("click", () => window.DevelopmentStudio?.open(item));
-    els.detailPanel.querySelector(".detail-actions")?.insertBefore(historyButton, els.detailPanel.querySelector(".delete-btn"));
-  }
-
 }
 
-function buildIpDocumentViewer(item) {
-  let plan = String(item.dramaPlanMarkdown || "").trim();
-  let redTeam = String(item.redTeamAnalysisMarkdown || "").trim();
-  const report = String(item.aiReport || "").trim();
-  if ((!plan || !redTeam) && report) {
-    const divider = report.search(/\n---\n\n# 성공 가능성 및 레드팀 분석/);
-    if (divider >= 0) {
-      if (!plan) plan = report.slice(0, divider).replace(/^# 드라마 기획안\s*/, "").trim();
-      if (!redTeam) redTeam = report.slice(divider).replace(/^\n?---\n\n# 성공 가능성 및 레드팀 분석\s*/, "").trim();
-    } else if (!plan) {
-      plan = report;
-    }
-  }
-  const documents = [
-    { key: "plan", label: "드라마 기획안", text: plan },
-    { key: "redteam", label: "성공 가능성 · 레드팀", text: redTeam }
-  ].filter((document) => document.text);
-  if (!documents.length) return null;
+function buildIpAnalysisReport(item) {
+  const report = String(item.aiReport || "").replace(/\r/g, "").trim();
+  // Legacy development documents stay in storage, outside the original-IP archive UI.
+  const isDevelopmentReport = /(?:^|\n)#\s*드라마\s*기획안(?:\s|$)/.test(report)
+    || /\n---\n\n# 성공 가능성 및 레드팀 분석/.test(report);
+  if (!report || isDevelopmentReport) return null;
 
-  const section = document.createElement("section");
-  section.className = "ip-document-viewer";
-  section.id = `ip-documents-${item.id}`;
-  const heading = document.createElement("div");
-  heading.className = "ip-document-head";
-  heading.innerHTML = `<div><p class="eyebrow">DEVELOPMENT DOCUMENTS</p><h3>기획안 및 검토 보고서</h3></div>`;
-  const tabs = document.createElement("div");
-  tabs.className = "ip-document-tabs";
-  tabs.setAttribute("role", "tablist");
-  tabs.setAttribute("aria-label", "기획 문서 선택");
-  const body = document.createElement("article");
-  body.className = "ip-document-body";
-
-  const activate = (key) => {
-    tabs.querySelectorAll("button").forEach((button) => {
-      const active = button.dataset.documentKey === key;
-      button.classList.toggle("active", active);
-      button.setAttribute("aria-selected", active ? "true" : "false");
-    });
-    const selected = documents.find((document) => document.key === key) || documents[0];
-    body.replaceChildren(renderSimpleMarkdown(selected.text));
-  };
-  documents.forEach((document, index) => {
-    const button = documentNode("button", document.label);
-    button.type = "button";
-    button.className = `ip-document-tab${index === 0 ? " active" : ""}`;
-    button.dataset.documentKey = document.key;
-    button.setAttribute("role", "tab");
-    button.setAttribute("aria-selected", index === 0 ? "true" : "false");
-    button.addEventListener("click", () => activate(document.key));
-    tabs.append(button);
-  });
-  heading.append(tabs);
+  const section = document.createElement("details");
+  section.className = "ip-analysis-report";
+  const heading = document.createElement("summary");
+  heading.textContent = "원작 분석 보고서";
+  const body = document.createElement("div");
+  body.className = "ip-report-body";
+  body.append(renderSimpleMarkdown(report));
   section.append(heading, body);
-  activate(documents[0].key);
   return section;
 }
 
@@ -1275,7 +1215,7 @@ function appendInlineMarkdown(parent, text) {
 
 function renderSimpleMarkdown(markdown) {
   const root = document.createElement("div");
-  root.className = "ip-document-prose";
+  root.className = "ip-report-prose";
   const lines = String(markdown).replace(/\r/g, "").split("\n");
   let list = null;
   const closeList = () => { list = null; };
